@@ -1,0 +1,1647 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#059669" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>Mes Courses — Liste Partagée</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: none;
+    }
+    /* Smooth custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 4px;
+      height: 4px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    /* Subtle check animation */
+    @keyframes popIn {
+      0% { transform: scale(0.92); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop {
+      animation: popIn 0.18s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col select-none">
+
+  <!-- ==================== HEADER ==================== -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-sm">
+    <div class="max-w-lg mx-auto px-4 h-14 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center shadow-sm text-lg">
+          🛒
+        </div>
+        <div>
+          <h1 class="text-base font-bold text-slate-900 leading-tight">Mes Courses</h1>
+          <p id="header-list-code" class="text-[11px] font-medium text-slate-500 leading-tight">Code : ...</p>
+        </div>
+      </div>
+
+      <!-- Sync Status Pill -->
+      <div id="sync-status" class="flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-amber-50 text-amber-700 border border-amber-200/70 transition-colors">
+        <span id="sync-dot" class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
+        <span id="sync-text">Connexion...</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN CONTENT ==================== -->
+  <main class="flex-1 max-w-lg w-full mx-auto px-3.5 pt-3 pb-24">
+
+    <!-- ==================== TAB 1: PRÉPARER ==================== -->
+    <section id="tab-prepare" class="space-y-3">
+      <!-- Prominent Manual Item Entry Row -->
+      <form id="prepare-quick-add-form" class="bg-white rounded-2xl p-3 shadow-sm border border-emerald-200/80 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <label for="prepare-quick-add-input" class="text-xs font-bold text-emerald-800 flex items-center gap-1.5">
+            <span>✏️</span>
+            <span>Ajouter un article à la main</span>
+          </label>
+          <span class="text-[11px] text-slate-400 font-medium">Ajouté & sélectionné</span>
+        </div>
+        <div class="flex flex-col sm:flex-row gap-2">
+          <input
+            id="prepare-quick-add-input"
+            type="text"
+            placeholder="Ex: Pile AA, avocat, papier alu..."
+            autocomplete="off"
+            class="flex-1 min-h-[44px] px-3.5 py-2 bg-slate-100/80 border border-transparent focus:border-emerald-500 focus:bg-white rounded-xl text-sm text-slate-800 placeholder-slate-400 outline-none transition-all"
+          />
+          <div class="flex gap-2">
+            <select
+              id="prepare-quick-add-category"
+              aria-label="Catégorie de l'article"
+              class="flex-1 sm:w-40 min-h-[44px] px-2.5 py-2 bg-slate-100/80 border border-transparent focus:border-emerald-500 focus:bg-white rounded-xl text-xs font-medium text-slate-700 outline-none transition-all"
+            ></select>
+            <button
+              type="submit"
+              class="min-h-[44px] px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700 active:scale-95 shadow-sm transition-all shrink-0"
+            >
+              + Ajouter
+            </button>
+          </div>
+        </div>
+      </form>
+
+      <!-- Search & Quick Actions -->
+      <div class="bg-white rounded-2xl p-3 shadow-sm border border-slate-200/70 space-y-2.5">
+        <div class="relative">
+          <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z" />
+            </svg>
+          </span>
+          <input
+            id="search-input"
+            type="text"
+            placeholder="Rechercher un article..."
+            autocomplete="off"
+            class="w-full pl-10 pr-10 py-2.5 bg-slate-100/80 border border-transparent focus:border-emerald-500 focus:bg-white rounded-xl text-sm text-slate-800 placeholder-slate-400 outline-none transition-all"
+          />
+          <button
+            id="clear-search-btn"
+            type="button"
+            class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 p-1.5 text-slate-400 hover:text-slate-600 rounded-lg"
+            aria-label="Effacer la recherche"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <!-- Filter Pills + Expand/Collapse + Add -->
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <div class="flex items-center bg-slate-100 p-1 rounded-xl">
+            <button
+              id="filter-all-btn"
+              type="button"
+              class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-white text-emerald-700 shadow-sm"
+            >
+              Tout
+            </button>
+            <button
+              id="filter-selected-btn"
+              type="button"
+              class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-600 hover:text-slate-800"
+            >
+              Sélectionnés (<span id="prepare-selected-count">0</span>)
+            </button>
+          </div>
+
+          <div class="flex items-center gap-1.5">
+            <button
+              id="toggle-all-cats-btn"
+              type="button"
+              class="px-2.5 py-1.5 rounded-xl text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200/80 active:scale-95 transition-all"
+            >
+              Tout replier
+            </button>
+            <button
+              id="open-add-modal-btn"
+              type="button"
+              class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-700 active:scale-95 shadow-sm transition-all flex items-center gap-1"
+            >
+              <span>+</span>
+              <span>Article</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Categories List -->
+      <div id="prepare-categories-container" class="space-y-2.5"></div>
+    </section>
+
+    <!-- ==================== TAB 2: COURSES (MODE MAGASIN) ==================== -->
+    <section id="tab-shop" class="hidden space-y-3.5">
+      <!-- Quick-Add Missing Item Row (Mode Magasin) -->
+      <form id="shop-quick-add-form" class="bg-white rounded-2xl p-2.5 shadow-sm border border-emerald-200/80 flex items-center gap-2">
+        <input
+          id="shop-quick-add-input"
+          type="text"
+          placeholder="Ajouter un article manquant..."
+          autocomplete="off"
+          class="flex-1 min-h-[44px] px-3.5 py-2 bg-slate-100/80 border border-transparent focus:border-emerald-500 focus:bg-white rounded-xl text-sm text-slate-800 placeholder-slate-400 outline-none transition-all"
+        />
+        <button
+          type="submit"
+          aria-label="Ajouter l'article manquant"
+          class="min-w-[44px] min-h-[44px] px-3.5 rounded-xl bg-emerald-600 text-white text-lg font-bold hover:bg-emerald-700 active:scale-95 shadow-sm transition-all flex items-center justify-center shrink-0"
+        >
+          +
+        </button>
+      </form>
+
+      <!-- Progress Card -->
+      <div id="shop-progress-card" class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/70">
+        <div class="flex items-center justify-between mb-2">
+          <div>
+            <h2 class="text-sm font-bold text-slate-900">Progression en magasin</h2>
+            <p id="shop-progress-subtitle" class="text-xs text-slate-500">0 article sélectionné</p>
+          </div>
+          <span id="shop-progress-percent" class="text-sm font-bold text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-xl">0%</span>
+        </div>
+        <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+          <div id="shop-progress-bar" class="h-full bg-emerald-500 rounded-full transition-all duration-300 ease-out" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <!-- Empty State (No items selected) -->
+      <div id="shop-empty-state" class="hidden bg-white rounded-2xl p-8 text-center shadow-sm border border-slate-200/70 space-y-3 animate-pop">
+        <div class="w-16 h-16 mx-auto rounded-2xl bg-slate-100 flex items-center justify-center text-3xl">
+          📝
+        </div>
+        <h3 class="text-base font-bold text-slate-800">Votre liste est vide</h3>
+        <p class="text-sm text-slate-500 max-w-xs mx-auto">
+          Sélectionnez vos articles dans l'onglet <strong>Préparer</strong> pour les voir apparaître ici pendant vos courses.
+        </p>
+        <button
+          id="go-to-prepare-btn"
+          type="button"
+          class="mt-2 inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-emerald-600 text-white text-sm font-semibold shadow-sm hover:bg-emerald-700 active:scale-95 transition-all"
+        >
+          Préparer ma liste
+        </button>
+      </div>
+
+      <!-- All Done Banner -->
+      <div id="shop-done-banner" class="hidden bg-emerald-50 border border-emerald-200 rounded-2xl p-5 text-center space-y-2 animate-pop">
+        <div class="text-3xl">🎉</div>
+        <h3 class="text-base font-bold text-emerald-900">Courses terminées !</h3>
+        <p class="text-xs text-emerald-700">Tous les articles sélectionnés sont dans votre panier.</p>
+      </div>
+
+      <!-- Active Shopping List (Unchecked selected items grouped by category) -->
+      <div id="shop-active-container" class="space-y-3"></div>
+
+      <!-- Collapsible "Dans le panier" Section -->
+      <div id="shop-cart-section" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200/70 overflow-hidden">
+        <button
+          id="toggle-cart-section-btn"
+          type="button"
+          class="w-full px-4 py-3.5 flex items-center justify-between bg-slate-50/80 hover:bg-slate-100/70 transition-colors"
+        >
+          <div class="flex items-center gap-2">
+            <span class="text-base">✅</span>
+            <span class="text-sm font-semibold text-slate-700">Dans le panier</span>
+            <span id="shop-cart-count" class="px-2 py-0.5 text-xs font-bold rounded-full bg-emerald-100 text-emerald-700">0</span>
+          </div>
+          <svg id="cart-chevron" class="w-5 h-5 text-slate-400 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+          </svg>
+        </button>
+        <div id="shop-cart-list" class="divide-y divide-slate-100"></div>
+      </div>
+
+      <!-- Shop Action Buttons -->
+      <div id="shop-actions-bar" class="hidden grid grid-cols-2 gap-2.5 pt-1">
+        <button
+          id="clear-bought-btn"
+          type="button"
+          class="py-3 px-3 rounded-xl bg-emerald-600 text-white text-xs sm:text-sm font-semibold shadow-sm hover:bg-emerald-700 active:scale-95 transition-all disabled:opacity-40 disabled:pointer-events-none"
+        >
+          Vider les achetés
+        </button>
+        <button
+          id="uncheck-all-btn"
+          type="button"
+          class="py-3 px-3 rounded-xl bg-white text-slate-700 border border-slate-200 text-xs sm:text-sm font-semibold shadow-sm hover:bg-slate-50 active:scale-95 transition-all disabled:opacity-40 disabled:pointer-events-none"
+        >
+          Tout décocher
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: PARTAGER ==================== -->
+    <section id="tab-share" class="hidden space-y-3.5">
+      <!-- Current Shared List Card -->
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/70 space-y-4">
+        <div class="flex items-start gap-3">
+          <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xl shrink-0">
+            🔄
+          </div>
+          <div>
+            <h2 class="text-base font-bold text-slate-900">Liste partagée en temps réel</h2>
+            <p class="text-xs text-slate-500 mt-0.5">
+              Partagez ce code ou ce lien avec un autre téléphone Android pour synchroniser vos courses instantanément.
+            </p>
+          </div>
+        </div>
+
+        <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-3.5 text-center space-y-1">
+          <span class="text-[11px] uppercase tracking-wider font-semibold text-slate-400">Code de votre foyer</span>
+          <div id="share-code-display" class="text-2xl font-bold tracking-widest text-emerald-700 select-all">
+            ------
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <button
+            id="share-native-btn"
+            type="button"
+            class="py-3 px-4 rounded-xl bg-emerald-600 text-white text-sm font-semibold shadow-sm hover:bg-emerald-700 active:scale-95 transition-all flex items-center justify-center gap-2"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
+            </svg>
+            Partager
+          </button>
+          <button
+            id="copy-link-btn"
+            type="button"
+            class="py-3 px-4 rounded-xl bg-slate-100 text-slate-700 text-sm font-semibold hover:bg-slate-200/80 active:scale-95 transition-all flex items-center justify-center gap-2"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+            </svg>
+            Copier le lien
+          </button>
+        </div>
+      </div>
+
+      <!-- Join Another List Card -->
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/70 space-y-3">
+        <h3 class="text-sm font-bold text-slate-900">Rejoindre une autre liste</h3>
+        <p class="text-xs text-slate-500">
+          Entrez le code affiché sur le téléphone de votre conjoint(e) ou colocataire.
+        </p>
+        <div class="flex gap-2">
+          <input
+            id="join-code-input"
+            type="text"
+            placeholder="Ex: FAMILLE-1234"
+            class="flex-1 px-3.5 py-2.5 bg-slate-100 border border-transparent focus:border-emerald-500 focus:bg-white rounded-xl text-sm uppercase font-semibold tracking-wider outline-none transition-all"
+          />
+          <button
+            id="join-code-btn"
+            type="button"
+            class="px-4 py-2.5 rounded-xl bg-slate-800 text-white text-sm font-semibold hover:bg-slate-900 active:scale-95 transition-all"
+          >
+            Rejoindre
+          </button>
+        </div>
+        <button
+          id="new-code-btn"
+          type="button"
+          class="text-xs font-medium text-emerald-600 hover:text-emerald-700 underline underline-offset-2"
+        >
+          Générer un nouveau code de liste vierge
+        </button>
+      </div>
+
+      <!-- Android Home Screen Guide -->
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/70 space-y-2.5">
+        <div class="flex items-center gap-2">
+          <span class="text-lg">📱</span>
+          <h3 class="text-sm font-bold text-slate-900">Installer sur Android</h3>
+        </div>
+        <ol class="text-xs text-slate-600 space-y-2 list-decimal list-inside leading-relaxed">
+          <li>Ouvrez cette page dans <strong>Google Chrome</strong> sur votre téléphone Android.</li>
+          <li>Appuyez sur le menu <strong>⋮</strong> (trois points) en haut à droite.</li>
+          <li>Sélectionnez <strong>« Ajouter à l'écran d'accueil »</strong> puis confirmez.</li>
+          <li>L'application apparaîtra comme une icône directe sur votre téléphone !</li>
+        </ol>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== BOTTOM NAVIGATION ==================== -->
+  <nav class="fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-slate-200/80 shadow-[0_-2px_10px_rgba(0,0,0,0.04)]">
+    <div class="max-w-lg mx-auto grid grid-cols-3 h-16">
+      <!-- Tab 1: Préparer -->
+      <button
+        id="nav-prepare"
+        type="button"
+        class="nav-btn flex flex-col items-center justify-center gap-0.5 text-emerald-600 font-semibold transition-colors"
+      >
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+        </svg>
+        <span class="text-[11px]">Préparer</span>
+      </button>
+
+      <!-- Tab 2: Courses -->
+      <button
+        id="nav-shop"
+        type="button"
+        class="nav-btn relative flex flex-col items-center justify-center gap-0.5 text-slate-400 hover:text-slate-600 font-medium transition-colors"
+      >
+        <div class="relative">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
+          </svg>
+          <span
+            id="nav-shop-badge"
+            class="hidden absolute -top-1.5 -right-2.5 min-w-[20px] h-5 px-1.5 rounded-full bg-emerald-600 text-white text-[10px] font-bold flex items-center justify-center shadow-sm"
+          >
+            0
+          </span>
+        </div>
+        <span class="text-[11px]">Courses</span>
+      </button>
+
+      <!-- Tab 3: Partager -->
+      <button
+        id="nav-share"
+        type="button"
+        class="nav-btn flex flex-col items-center justify-center gap-0.5 text-slate-400 hover:text-slate-600 font-medium transition-colors"
+      >
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
+        </svg>
+        <span class="text-[11px]">Partager</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ==================== MODAL: AJOUTER UN ARTICLE ==================== -->
+  <div id="add-item-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-3">
+    <div class="bg-white w-full max-w-md rounded-2xl p-5 shadow-xl space-y-4 animate-pop">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-slate-900">Nouvel article</h3>
+        <button id="close-add-modal-btn" type="button" class="p-1.5 text-slate-400 hover:text-slate-600 rounded-lg">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <form id="add-item-form" class="space-y-3.5">
+        <div>
+          <label for="new-item-name" class="block text-xs font-semibold text-slate-600 mb-1">Nom de l'article</label>
+          <input
+            id="new-item-name"
+            type="text"
+            required
+            placeholder="Ex: Avocats, Pain complet..."
+            class="w-full px-3.5 py-2.5 bg-slate-100 border border-transparent focus:border-emerald-500 focus:bg-white rounded-xl text-sm outline-none"
+          />
+        </div>
+
+        <div>
+          <label for="new-item-category" class="block text-xs font-semibold text-slate-600 mb-1">Catégorie</label>
+          <select
+            id="new-item-category"
+            class="w-full px-3.5 py-2.5 bg-slate-100 border border-transparent focus:border-emerald-500 focus:bg-white rounded-xl text-sm outline-none"
+          ></select>
+        </div>
+
+        <div>
+          <label for="new-item-note" class="block text-xs font-semibold text-slate-600 mb-1">Quantité / Note (optionnel)</label>
+          <input
+            id="new-item-note"
+            type="text"
+            placeholder="Ex: 500g, bio, 2 paquets..."
+            class="w-full px-3.5 py-2.5 bg-slate-100 border border-transparent focus:border-emerald-500 focus:bg-white rounded-xl text-sm outline-none"
+          />
+        </div>
+
+        <div class="flex items-center gap-2 pt-1">
+          <button
+            type="button"
+            id="cancel-add-modal-btn"
+            class="flex-1 py-2.5 rounded-xl bg-slate-100 text-slate-700 text-sm font-semibold hover:bg-slate-200/80"
+          >
+            Annuler
+          </button>
+          <button
+            type="submit"
+            class="flex-1 py-2.5 rounded-xl bg-emerald-600 text-white text-sm font-semibold shadow-sm hover:bg-emerald-700"
+          >
+            Ajouter & Sélectionner
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: NOTE RAPIDE ==================== -->
+  <div id="note-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-3">
+    <div class="bg-white w-full max-w-md rounded-2xl p-5 shadow-xl space-y-4 animate-pop">
+      <div class="flex items-center justify-between">
+        <h3 id="note-modal-title" class="text-base font-bold text-slate-900">Précision / Note</h3>
+        <button id="close-note-modal-btn" type="button" class="p-1.5 text-slate-400 hover:text-slate-600 rounded-lg">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <form id="note-form" class="space-y-3">
+        <input
+          id="note-input"
+          type="text"
+          placeholder="Ex: 500g, 2 bouteilles, bio..."
+          class="w-full px-3.5 py-2.5 bg-slate-100 border border-transparent focus:border-emerald-500 focus:bg-white rounded-xl text-sm outline-none"
+        />
+        <div class="flex items-center gap-2">
+          <button type="button" id="clear-note-btn" class="px-3.5 py-2.5 rounded-xl bg-slate-100 text-slate-600 text-sm font-semibold">
+            Effacer
+          </button>
+          <button type="submit" class="flex-1 py-2.5 rounded-xl bg-emerald-600 text-white text-sm font-semibold shadow-sm">
+            Enregistrer
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST NOTIFICATION ==================== -->
+  <div id="toast-container" class="fixed bottom-20 inset-x-0 z-50 flex justify-center px-4 pointer-events-none">
+    <div id="toast" class="hidden bg-slate-900 text-white text-xs font-medium px-4 py-2.5 rounded-full shadow-lg transition-all"></div>
+  </div>
+
+  <!-- ==================== APPLICATION SCRIPT ==================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // =========================================================================
+    // 1. EXACT CATALOG (16 Categories, 110 Items)
+    // =========================================================================
+    const BASE_CATALOG = [
+      {
+        id: "other",
+        name: "Other",
+        emoji: "🥖",
+        items: ["apero", "bread"]
+      },
+      {
+        id: "alcohol",
+        name: "Alcohol",
+        emoji: "🍷",
+        items: ["aperitif", "whiskey", "wine", "sparkling wine"]
+      },
+      {
+        id: "vegetables",
+        name: "Vegetables",
+        emoji: "🥦",
+        items: [
+          "broccoli", "cabbage", "carrots", "cauliflower", "chicory",
+          "courgettes", "cucumber", "garlic", "haricots verts", "leek",
+          "lettuce", "mushrooms", "onions", "peppers", "radishes",
+          "shallots", "tomatoes"
+        ]
+      },
+      {
+        id: "nuts_dried_fruit",
+        name: "Nuts & Dried Fruit",
+        emoji: "🥜",
+        items: ["nuts", "dried fruit"]
+      },
+      {
+        id: "fruit",
+        name: "Fruit",
+        emoji: "🍎",
+        items: [
+          "apples", "bananas", "grapes", "grapefruit", "kiwis",
+          "lemon/lime", "melons", "nectarines", "oranges", "peaches",
+          "pomelo", "sweeties"
+        ]
+      },
+      {
+        id: "fish",
+        name: "Fish",
+        emoji: "🐟",
+        items: [
+          "mussels/clams", "salmon, fresh", "salmon, smoked",
+          "scampi", "shrimps", "white fish"
+        ]
+      },
+      {
+        id: "meat_poultry",
+        name: "Meat/Poultry",
+        emoji: "🥩",
+        items: [
+          "bacon", "beef", "chicken", "cold cuts", "lamb",
+          "pork", "sausages", "turkey", "veal"
+        ]
+      },
+      {
+        id: "canned_food",
+        name: "Canned food",
+        emoji: "🥫",
+        items: [
+          "fish", "fruit", "gurkins", "mayonnaise",
+          "other vegetables", "pealed tomatoes", "soup"
+        ]
+      },
+      {
+        id: "spices_sauces",
+        name: "Spices, sauces",
+        emoji: "🧂",
+        items: ["oil", "salt/pepper", "soup cubes", "spices", "vinegar"]
+      },
+      {
+        id: "dry_food",
+        name: "Dry food",
+        emoji: "🍝",
+        items: ["chocolate", "flour", "pasta", "rice", "sugar"]
+      },
+      {
+        id: "dairy",
+        name: "Dairy",
+        emoji: "🧀",
+        items: [
+          "butter", "butter, clarified", "cheese", "cheese spread",
+          "cheese, grated", "cheese, soft", "cream", "eggs",
+          "milk", "parmesan", "yoghurt"
+        ]
+      },
+      {
+        id: "soft_drinks",
+        name: "Soft Drinks",
+        emoji: "🥤",
+        items: ["coke", "juice", "lemonade", "water"]
+      },
+      {
+        id: "maintenance",
+        name: "Maintenance",
+        emoji: "🧽",
+        items: [
+          "cleaning detergent", "dishwashing detergent",
+          "kitchen paper", "toilet paper", "washing powder"
+        ]
+      },
+      {
+        id: "breakfast",
+        name: "Breakfast",
+        emoji: "☕",
+        items: [
+          "cacao", "cereals", "chocolate spread/sprinkles",
+          "coffee", "honey", "jam", "peanut butter", "tea", "toast"
+        ]
+      },
+      {
+        id: "hygiene",
+        name: "Hygiene",
+        emoji: "🧴",
+        items: [
+          "cotton pads", "deodorant", "sanitary towels",
+          "shaving products", "shower gel", "soap", "toothpaste"
+        ]
+      },
+      {
+        id: "freezer",
+        name: "Freezer",
+        emoji: "❄️",
+        items: [
+          "dessert", "fish sticks", "French fries",
+          "ice cream", "vegetables"
+        ]
+      }
+    ];
+
+    // Helper to create deterministic item IDs for base catalog
+    function makeBaseItemId(catId, itemName) {
+      return `base_${catId}_${itemName.toLowerCase().replace(/[^a-z0-9]+/g, "_")}`;
+    }
+
+    // Build flat lookup of base items
+    const BASE_ITEMS = [];
+    BASE_CATALOG.forEach((cat) => {
+      cat.items.forEach((name) => {
+        BASE_ITEMS.push({
+          id: makeBaseItemId(cat.id, name),
+          categoryId: cat.id,
+          name,
+          isCustom: false
+        });
+      });
+    });
+
+    // =========================================================================
+    // 2. APPLICATION STATE
+    // =========================================================================
+    const state = {
+      activeTab: "prepare", // 'prepare' | 'shop' | 'share'
+      searchQuery: "",
+      prepareFilter: "all", // 'all' | 'selected'
+      collapsedCategories: new Set(),
+      cartSectionExpanded: true,
+      listCode: "",
+      // Synced data structure:
+      // itemsState: { [itemId]: { selected: boolean, inCart: boolean, qty: number, note: string } }
+      itemsState: {},
+      // customItems: [{ id: string, categoryId: string, name: string, isCustom: true }]
+      customItems: [],
+      editingNoteItemId: null
+    };
+
+    // Firebase references
+    let db = null;
+    let auth = null;
+    let currentUser = null;
+    let unsubscribeSnapshot = null;
+    const appId = typeof __app_id !== "undefined" ? __app_id : "mes-courses-app";
+
+    // =========================================================================
+    // 3. UTILITIES (Code generation, URL params, Toast, Clipboard)
+    // =========================================================================
+    function generateListCode() {
+      const words = ["MAISON", "FOYER", "COURSES", "PANIER", "FAMILLE"];
+      const word = words[Math.floor(Math.random() * words.length)];
+      const num = Math.floor(1000 + Math.random() * 9000);
+      return `${word}-${num}`;
+    }
+
+    function getInitialListCode() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const urlCode = params.get("list");
+        if (urlCode && urlCode.trim().length >= 3) {
+          return urlCode.trim().toUpperCase().replace(/[^A-Z0-9_-]/g, "");
+        }
+      } catch (e) {
+        // Ignore URL parsing errors
+      }
+      return generateListCode();
+    }
+
+    function updateUrlWithCode(code) {
+      try {
+        const url = new URL(window.location.href);
+        url.searchParams.set("list", code);
+        window.history.replaceState({}, "", url.toString());
+      } catch (e) {
+        // Safe fallback in restricted iframes
+      }
+    }
+
+    let toastTimer = null;
+    function showToast(message) {
+      const el = document.getElementById("toast");
+      el.textContent = message;
+      el.classList.remove("hidden");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.add("hidden");
+      }, 2400);
+    }
+
+    function copyTextToClipboard(text) {
+      try {
+        const textarea = document.createElement("textarea");
+        textarea.value = text;
+        textarea.style.position = "fixed";
+        textarea.style.opacity = "0";
+        document.body.appendChild(textarea);
+        textarea.select();
+        document.execCommand("copy");
+        document.body.removeChild(textarea);
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function setSyncStatus(status) {
+      const pill = document.getElementById("sync-status");
+      const dot = document.getElementById("sync-dot");
+      const text = document.getElementById("sync-text");
+
+      if (status === "live") {
+        pill.className = "flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200/80 transition-colors";
+        dot.className = "w-2 h-2 rounded-full bg-emerald-500";
+        text.textContent = "En direct";
+      } else if (status === "connecting") {
+        pill.className = "flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-amber-50 text-amber-700 border border-amber-200/80 transition-colors";
+        dot.className = "w-2 h-2 rounded-full bg-amber-500 animate-pulse";
+        text.textContent = "Connexion...";
+      } else {
+        pill.className = "flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 text-slate-600 border border-slate-200 transition-colors";
+        dot.className = "w-2 h-2 rounded-full bg-slate-400";
+        text.textContent = "Hors ligne";
+      }
+    }
+
+    // =========================================================================
+    // 4. FIREBASE INITIALIZATION & REAL-TIME SYNC
+    // =========================================================================
+    async function initFirebase() {
+      try {
+        if (typeof __firebase_config === "undefined") {
+          setSyncStatus("offline");
+          return;
+        }
+        const firebaseConfig = JSON.parse(__firebase_config);
+        const app = initializeApp(firebaseConfig);
+        auth = getAuth(app);
+        db = getFirestore(app);
+
+        // Mandatory Auth before any Firestore query
+        if (typeof __initial_auth_token !== "undefined" && __initial_auth_token) {
+          const cred = await signInWithCustomToken(auth, __initial_auth_token);
+          currentUser = cred.user;
+        } else {
+          const cred = await signInAnonymously(auth);
+          currentUser = cred.user;
+        }
+
+        if (currentUser) {
+          subscribeToList(state.listCode);
+        } else {
+          setSyncStatus("offline");
+        }
+      } catch (err) {
+        console.error("Firebase init error:", err);
+        setSyncStatus("offline");
+      }
+    }
+
+    function getListDocRef(listCode) {
+      // Strict Path Rule: /artifacts/{appId}/public/data/{collectionName}/{documentId}
+      return doc(db, "artifacts", appId, "public", "data", "shared_grocery_lists", listCode);
+    }
+
+    function subscribeToList(listCode) {
+      if (!db || !currentUser) return;
+
+      if (unsubscribeSnapshot) {
+        unsubscribeSnapshot();
+        unsubscribeSnapshot = null;
+      }
+
+      setSyncStatus("connecting");
+      const docRef = getListDocRef(listCode);
+
+      unsubscribeSnapshot = onSnapshot(
+        docRef,
+        (snap) => {
+          setSyncStatus("live");
+          if (snap.exists()) {
+            const data = snap.data();
+            state.itemsState = data.itemsState || {};
+            state.customItems = Array.isArray(data.customItems) ? data.customItems : [];
+          } else {
+            // New list code: initialize empty state
+            state.itemsState = {};
+            state.customItems = [];
+          }
+          renderAll();
+        },
+        (error) => {
+          console.error("Firestore onSnapshot error:", error);
+          setSyncStatus("offline");
+        }
+      );
+    }
+
+    async function saveListToFirestore() {
+      if (!db || !currentUser) return;
+      try {
+        const docRef = getListDocRef(state.listCode);
+        await setDoc(
+          docRef,
+          {
+            itemsState: state.itemsState,
+            customItems: state.customItems,
+            updatedAt: Date.now()
+          },
+          { merge: true }
+        );
+      } catch (err) {
+        console.error("Firestore save error:", err);
+        setSyncStatus("offline");
+      }
+    }
+
+    // =========================================================================
+    // 5. DATA HELPERS & MUTATIONS
+    // =========================================================================
+    function getAllItems() {
+      return [...BASE_ITEMS, ...state.customItems];
+    }
+
+    function getItemState(itemId) {
+      return state.itemsState[itemId] || { selected: false, inCart: false, qty: 1, note: "" };
+    }
+
+    function toggleItemSelected(itemId) {
+      const current = getItemState(itemId);
+      const nextSelected = !current.selected;
+      state.itemsState[itemId] = {
+        selected: nextSelected,
+        inCart: nextSelected ? current.inCart : false,
+        qty: current.qty || 1,
+        note: current.note || ""
+      };
+      renderAll();
+      saveListToFirestore();
+    }
+
+    function updateItemQty(itemId, delta) {
+      const current = getItemState(itemId);
+      const nextQty = Math.max(1, (current.qty || 1) + delta);
+      state.itemsState[itemId] = { ...current, selected: true, qty: nextQty };
+      renderAll();
+      saveListToFirestore();
+    }
+
+    function updateItemNote(itemId, noteText) {
+      const current = getItemState(itemId);
+      state.itemsState[itemId] = { ...current, note: noteText.trim() };
+      renderAll();
+      saveListToFirestore();
+    }
+
+    function toggleItemInCart(itemId) {
+      const current = getItemState(itemId);
+      if (!current.selected) return;
+      state.itemsState[itemId] = { ...current, inCart: !current.inCart };
+      renderAll();
+      saveListToFirestore();
+    }
+
+    function addCustomItem(name, categoryId, note = "") {
+      const trimmed = name.trim();
+      if (!trimmed) return;
+      const id = `custom_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+      state.customItems.push({
+        id,
+        categoryId: categoryId || "other",
+        name: trimmed,
+        isCustom: true
+      });
+      state.itemsState[id] = {
+        selected: true,
+        inCart: false,
+        qty: 1,
+        note: (note || "").trim()
+      };
+      renderAll();
+      saveListToFirestore();
+      showToast(`"${trimmed}" ajouté à la liste de courses`);
+    }
+
+    function deleteCustomItem(itemId) {
+      state.customItems = state.customItems.filter((item) => item.id !== itemId);
+      delete state.itemsState[itemId];
+      renderAll();
+      saveListToFirestore();
+      showToast("Article personnalisé supprimé");
+    }
+
+    function clearBoughtItems() {
+      let count = 0;
+      Object.keys(state.itemsState).forEach((id) => {
+        if (state.itemsState[id].selected && state.itemsState[id].inCart) {
+          state.itemsState[id] = {
+            ...state.itemsState[id],
+            selected: false,
+            inCart: false,
+            qty: 1
+          };
+          count++;
+        }
+      });
+      if (count > 0) {
+        renderAll();
+        saveListToFirestore();
+        showToast(`${count} article${count > 1 ? "s" : ""} retiré${count > 1 ? "s" : ""} de la liste`);
+      }
+    }
+
+    function uncheckAllCartItems() {
+      let count = 0;
+      Object.keys(state.itemsState).forEach((id) => {
+        if (state.itemsState[id].inCart) {
+          state.itemsState[id] = { ...state.itemsState[id], inCart: false };
+          count++;
+        }
+      });
+      if (count > 0) {
+        renderAll();
+        saveListToFirestore();
+        showToast("Tous les articles ont été décochés");
+      }
+    }
+
+    function switchListCode(newCode) {
+      const clean = newCode.trim().toUpperCase().replace(/[^A-Z0-9_-]/g, "");
+      if (clean.length < 3) {
+        showToast("Le code doit contenir au moins 3 caractères");
+        return;
+      }
+      state.listCode = clean;
+      updateUrlWithCode(clean);
+      renderHeaderAndShare();
+      if (db && currentUser) {
+        subscribeToList(clean);
+      } else {
+        state.itemsState = {};
+        state.customItems = [];
+        renderAll();
+      }
+      showToast(`Connecté à la liste ${clean}`);
+    }
+
+    // =========================================================================
+    // 6. RENDERING
+    // =========================================================================
+    function renderAll() {
+      renderHeaderAndShare();
+      renderBadges();
+      renderPrepareTab();
+      renderShopTab();
+    }
+
+    function renderHeaderAndShare() {
+      document.getElementById("header-list-code").textContent = `Code : ${state.listCode}`;
+      document.getElementById("share-code-display").textContent = state.listCode;
+    }
+
+    function renderBadges() {
+      const allItems = getAllItems();
+      let selectedCount = 0;
+      let remainingCount = 0;
+
+      allItems.forEach((item) => {
+        const st = getItemState(item.id);
+        if (st.selected) {
+          selectedCount++;
+          if (!st.inCart) remainingCount++;
+        }
+      });
+
+      document.getElementById("prepare-selected-count").textContent = selectedCount;
+
+      const badge = document.getElementById("nav-shop-badge");
+      if (remainingCount > 0) {
+        badge.textContent = remainingCount > 99 ? "99+" : remainingCount;
+        badge.classList.remove("hidden");
+      } else {
+        badge.classList.add("hidden");
+      }
+    }
+
+    function renderPrepareTab() {
+      const container = document.getElementById("prepare-categories-container");
+      const query = state.searchQuery.trim().toLowerCase();
+      const onlySelected = state.prepareFilter === "selected";
+      const allItems = getAllItems();
+
+      // Update filter button styles
+      const btnAll = document.getElementById("filter-all-btn");
+      const btnSel = document.getElementById("filter-selected-btn");
+      if (onlySelected) {
+        btnSel.className = "px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-white text-emerald-700 shadow-sm";
+        btnAll.className = "px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-600 hover:text-slate-800";
+      } else {
+        btnAll.className = "px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-white text-emerald-700 shadow-sm";
+        btnSel.className = "px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-600 hover:text-slate-800";
+      }
+
+      // Update expand/collapse all button text
+      const toggleAllBtn = document.getElementById("toggle-all-cats-btn");
+      const allCollapsed = state.collapsedCategories.size >= BASE_CATALOG.length;
+      toggleAllBtn.textContent = allCollapsed ? "Tout déplier" : "Tout replier";
+
+      let html = "";
+      let totalVisibleItems = 0;
+
+      BASE_CATALOG.forEach((cat) => {
+        const catItems = allItems.filter((item) => item.categoryId === cat.id);
+        const selectedInCat = catItems.filter((item) => getItemState(item.id).selected).length;
+
+        const filteredItems = catItems.filter((item) => {
+          const st = getItemState(item.id);
+          if (onlySelected && !st.selected) return false;
+          if (query && !item.name.toLowerCase().includes(query) && !cat.name.toLowerCase().includes(query)) {
+            return false;
+          }
+          return true;
+        });
+
+        if (filteredItems.length === 0) return;
+        totalVisibleItems += filteredItems.length;
+
+        const isCollapsed = !query && state.collapsedCategories.has(cat.id);
+
+        html += `
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200/70 overflow-hidden">
+            <button
+              type="button"
+              data-toggle-cat="${cat.id}"
+              class="w-full px-4 py-3.5 flex items-center justify-between bg-white hover:bg-slate-50/80 active:bg-slate-100/70 transition-colors"
+            >
+              <div class="flex items-center gap-2.5">
+                <span class="text-xl leading-none">${cat.emoji}</span>
+                <span class="text-sm font-bold text-slate-800">${cat.name}</span>
+                ${
+                  selectedInCat > 0
+                    ? `<span class="px-2 py-0.5 text-[11px] font-bold rounded-full bg-emerald-100 text-emerald-700">${selectedInCat}</span>`
+                    : `<span class="text-xs text-slate-400 font-medium">${catItems.length}</span>`
+                }
+              </div>
+              <svg class="w-5 h-5 text-slate-400 transition-transform duration-200 ${isCollapsed ? "-rotate-90" : ""}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+              </svg>
+            </button>
+
+            ${
+              isCollapsed
+                ? ""
+                : `<div class="divide-y divide-slate-100 border-t border-slate-100">
+                    ${filteredItems
+                      .map((item) => {
+                        const st = getItemState(item.id);
+                        return `
+                          <div class="flex items-center justify-between px-3.5 min-h-[52px] py-2 gap-2 ${st.selected ? "bg-emerald-50/40" : "bg-white"} transition-colors">
+                            <button
+                              type="button"
+                              data-toggle-item="${item.id}"
+                              class="flex-1 flex items-center gap-3 text-left py-1"
+                            >
+                              <span class="w-6 h-6 rounded-lg border-2 flex items-center justify-center shrink-0 transition-all ${
+                                st.selected
+                                  ? "bg-emerald-600 border-emerald-600 text-white"
+                                  : "border-slate-300 bg-white"
+                              }">
+                                ${
+                                  st.selected
+                                    ? `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>`
+                                    : ""
+                                }
+                              </span>
+                              <div class="min-w-0">
+                                <div class="flex items-center gap-1.5 min-w-0">
+                                  <span class="text-sm ${st.selected ? "font-semibold text-slate-900" : "font-medium text-slate-700"} truncate">
+                                    ${escapeHtml(item.name)}
+                                  </span>
+                                  ${
+                                    item.isCustom
+                                      ? `<span class="px-1.5 py-0.5 text-[10px] font-semibold rounded-md bg-emerald-100 text-emerald-700 shrink-0">Perso</span>`
+                                      : ""
+                                  }
+                                </div>
+                                ${
+                                  st.selected && st.note
+                                    ? `<div class="text-[11px] text-emerald-700 font-medium truncate">${escapeHtml(st.note)}</div>`
+                                    : ""
+                                }
+                              </div>
+                            </button>
+
+                            <div class="flex items-center gap-1 shrink-0">
+                              ${
+                                st.selected
+                                  ? `
+                                    <div class="flex items-center bg-white border border-slate-200 rounded-xl overflow-hidden shadow-2xs">
+                                      <button type="button" data-qty-dec="${item.id}" class="w-8 h-8 flex items-center justify-center text-slate-600 hover:bg-slate-100 active:bg-slate-200 font-bold text-base">−</button>
+                                      <span class="w-6 text-center text-xs font-bold text-slate-800">${st.qty || 1}</span>
+                                      <button type="button" data-qty-inc="${item.id}" class="w-8 h-8 flex items-center justify-center text-emerald-600 hover:bg-emerald-50 active:bg-emerald-100 font-bold text-base">+</button>
+                                    </div>
+                                    <button
+                                      type="button"
+                                      data-edit-note="${item.id}"
+                                      class="w-8 h-8 rounded-xl flex items-center justify-center ${st.note ? "bg-emerald-100 text-emerald-700" : "bg-slate-100 text-slate-500"} hover:bg-slate-200/80"
+                                      aria-label="Ajouter une note"
+                                      title="Note / quantité"
+                                    >
+                                      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+                                      </svg>
+                                    </button>
+                                  `
+                                  : ""
+                              }
+                              ${
+                                item.isCustom
+                                  ? `
+                                    <button
+                                      type="button"
+                                      data-delete-custom="${item.id}"
+                                      class="w-8 h-8 rounded-xl flex items-center justify-center text-rose-500 hover:bg-rose-50"
+                                      aria-label="Supprimer l'article"
+                                    >
+                                      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                      </svg>
+                                    </button>
+                                  `
+                                  : ""
+                              }
+                            </div>
+                          </div>
+                        `;
+                      })
+                      .join("")}
+                  </div>`
+            }
+          </div>
+        `;
+      });
+
+      if (totalVisibleItems === 0) {
+        html = `
+          <div class="bg-white rounded-2xl p-8 text-center border border-slate-200/70 space-y-2">
+            <div class="text-3xl">🔍</div>
+            <p class="text-sm font-semibold text-slate-700">Aucun article trouvé</p>
+            <p class="text-xs text-slate-500">Essayez un autre mot-clé ou ajoutez un nouvel article.</p>
+          </div>
+        `;
+      }
+
+      container.innerHTML = html;
+    }
+
+    function renderShopTab() {
+      const allItems = getAllItems();
+      const selectedItems = allItems.filter((item) => getItemState(item.id).selected);
+      const activeItems = selectedItems.filter((item) => !getItemState(item.id).inCart);
+      const cartItems = selectedItems.filter((item) => getItemState(item.id).inCart);
+
+      const total = selectedItems.length;
+      const done = cartItems.length;
+      const percent = total > 0 ? Math.round((done / total) * 100) : 0;
+
+      // Progress card
+      document.getElementById("shop-progress-percent").textContent = `${percent}%`;
+      document.getElementById("shop-progress-bar").style.width = `${percent}%`;
+      document.getElementById("shop-progress-subtitle").textContent =
+        total === 0
+          ? "0 article sélectionné"
+          : `${done} sur ${total} dans le panier`;
+
+      const emptyState = document.getElementById("shop-empty-state");
+      const doneBanner = document.getElementById("shop-done-banner");
+      const activeContainer = document.getElementById("shop-active-container");
+      const cartSection = document.getElementById("shop-cart-section");
+      const actionsBar = document.getElementById("shop-actions-bar");
+
+      if (total === 0) {
+        emptyState.classList.remove("hidden");
+        doneBanner.classList.add("hidden");
+        activeContainer.innerHTML = "";
+        cartSection.classList.add("hidden");
+        actionsBar.classList.add("hidden");
+        return;
+      }
+
+      emptyState.classList.add("hidden");
+      actionsBar.classList.remove("hidden");
+
+      if (activeItems.length === 0 && done > 0) {
+        doneBanner.classList.remove("hidden");
+      } else {
+        doneBanner.classList.add("hidden");
+      }
+
+      // Render active (unchecked) items strictly grouped by category
+      let activeHtml = "";
+      BASE_CATALOG.forEach((cat) => {
+        const catActive = activeItems.filter((item) => item.categoryId === cat.id);
+        if (catActive.length === 0) return;
+
+        activeHtml += `
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200/70 overflow-hidden">
+            <div class="px-4 py-2.5 bg-slate-50/90 border-b border-slate-100 flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <span class="text-base">${cat.emoji}</span>
+                <span class="text-xs font-bold uppercase tracking-wider text-slate-600">${cat.name}</span>
+              </div>
+              <span class="text-xs font-semibold text-slate-400">${catActive.length}</span>
+            </div>
+            <div class="divide-y divide-slate-100">
+              ${catActive
+                .map((item) => {
+                  const st = getItemState(item.id);
+                  const qtyLabel = st.qty > 1 ? `${st.qty}×` : "";
+                  return `
+                    <button
+                      type="button"
+                      data-toggle-cart="${item.id}"
+                      class="w-full px-4 min-h-[56px] py-2.5 flex items-center justify-between gap-3 text-left hover:bg-emerald-50/40 active:bg-emerald-100/50 transition-colors"
+                    >
+                      <div class="flex items-center gap-3.5 min-w-0">
+                        <span class="w-6 h-6 rounded-full border-2 border-slate-300 shrink-0"></span>
+                        <div class="min-w-0">
+                          <div class="flex items-center gap-1.5 min-w-0">
+                            <span class="text-base font-medium text-slate-900 truncate">${escapeHtml(item.name)}</span>
+                            ${
+                              item.isCustom
+                                ? `<span class="px-1.5 py-0.5 text-[10px] font-semibold rounded-md bg-emerald-100 text-emerald-700 shrink-0">Perso</span>`
+                                : ""
+                            }
+                          </div>
+                          ${
+                            st.note
+                              ? `<div class="text-xs text-emerald-700 font-medium truncate">${escapeHtml(st.note)}</div>`
+                              : ""
+                          }
+                        </div>
+                      </div>
+                      ${
+                        qtyLabel
+                          ? `<span class="px-2.5 py-1 rounded-xl bg-emerald-50 text-emerald-700 text-xs font-bold shrink-0">${qtyLabel}</span>`
+                          : ""
+                      }
+                    </button>
+                  `;
+                })
+                .join("")}
+            </div>
+          </div>
+        `;
+      });
+      activeContainer.innerHTML = activeHtml;
+
+      // Render "Dans le panier" section
+      if (cartItems.length > 0) {
+        cartSection.classList.remove("hidden");
+        document.getElementById("shop-cart-count").textContent = cartItems.length;
+        const cartList = document.getElementById("shop-cart-list");
+        const chevron = document.getElementById("cart-chevron");
+
+        if (state.cartSectionExpanded) {
+          chevron.classList.remove("-rotate-90");
+          cartList.classList.remove("hidden");
+          cartList.innerHTML = cartItems
+            .map((item) => {
+              const st = getItemState(item.id);
+              const qtyLabel = st.qty > 1 ? `${st.qty}×` : "";
+              return `
+                <button
+                  type="button"
+                  data-toggle-cart="${item.id}"
+                  class="w-full px-4 min-h-[50px] py-2 flex items-center justify-between gap-3 text-left hover:bg-slate-50 active:bg-slate-100 transition-colors"
+                >
+                  <div class="flex items-center gap-3 min-w-0">
+                    <span class="w-6 h-6 rounded-full bg-emerald-500 text-white flex items-center justify-center shrink-0">
+                      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                      </svg>
+                    </span>
+                    <div class="min-w-0">
+                      <div class="text-sm text-slate-400 line-through truncate">${escapeHtml(item.name)}</div>
+                      ${
+                        st.note
+                          ? `<div class="text-[11px] text-slate-400 line-through truncate">${escapeHtml(st.note)}</div>`
+                          : ""
+                      }
+                    </div>
+                  </div>
+                  ${
+                    qtyLabel
+                      ? `<span class="text-xs font-semibold text-slate-400 shrink-0">${qtyLabel}</span>`
+                      : ""
+                  }
+                </button>
+              `;
+            })
+            .join("");
+        } else {
+          chevron.classList.add("-rotate-90");
+          cartList.classList.add("hidden");
+        }
+      } else {
+        cartSection.classList.add("hidden");
+      }
+
+      // Enable/disable action buttons
+      document.getElementById("clear-bought-btn").disabled = cartItems.length === 0;
+      document.getElementById("uncheck-all-btn").disabled = cartItems.length === 0;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    // =========================================================================
+    // 7. TAB NAVIGATION
+    // =========================================================================
+    function switchTab(tabName) {
+      state.activeTab = tabName;
+      ["prepare", "shop", "share"].forEach((t) => {
+        const section = document.getElementById(`tab-${t}`);
+        const navBtn = document.getElementById(`nav-${t}`);
+        if (t === tabName) {
+          section.classList.remove("hidden");
+          navBtn.classList.remove("text-slate-400", "font-medium");
+          navBtn.classList.add("text-emerald-600", "font-semibold");
+        } else {
+          section.classList.add("hidden");
+          navBtn.classList.remove("text-emerald-600", "font-semibold");
+          navBtn.classList.add("text-slate-400", "font-medium");
+        }
+      });
+      window.scrollTo({ top: 0, behavior: "instant" });
+    }
+
+    // =========================================================================
+    // 8. EVENT LISTENERS
+    // =========================================================================
+    function bindEvents() {
+      // Bottom Nav
+      document.getElementById("nav-prepare").addEventListener("click", () => switchTab("prepare"));
+      document.getElementById("nav-shop").addEventListener("click", () => switchTab("shop"));
+      document.getElementById("nav-share").addEventListener("click", () => switchTab("share"));
+      document.getElementById("go-to-prepare-btn").addEventListener("click", () => switchTab("prepare"));
+
+      // Search
+      const searchInput = document.getElementById("search-input");
+      const clearSearchBtn = document.getElementById("clear-search-btn");
+      searchInput.addEventListener("input", (e) => {
+        state.searchQuery = e.target.value;
+        clearSearchBtn.classList.toggle("hidden", !state.searchQuery);
+        renderPrepareTab();
+      });
+      clearSearchBtn.addEventListener("click", () => {
+        state.searchQuery = "";
+        searchInput.value = "";
+        clearSearchBtn.classList.add("hidden");
+        renderPrepareTab();
+      });
+
+      // Filters
+      document.getElementById("filter-all-btn").addEventListener("click", () => {
+        state.prepareFilter = "all";
+        renderPrepareTab();
+      });
+      document.getElementById("filter-selected-btn").addEventListener("click", () => {
+        state.prepareFilter = "selected";
+        renderPrepareTab();
+      });
+
+      // Expand/Collapse all categories
+      document.getElementById("toggle-all-cats-btn").addEventListener("click", () => {
+        if (state.collapsedCategories.size >= BASE_CATALOG.length) {
+          state.collapsedCategories.clear();
+        } else {
+          BASE_CATALOG.forEach((c) => state.collapsedCategories.add(c.id));
+        }
+        renderPrepareTab();
+      });
+
+      // Delegated events inside Prepare container
+      document.getElementById("prepare-categories-container").addEventListener("click", (e) => {
+        const catBtn = e.target.closest("[data-toggle-cat]");
+        if (catBtn) {
+          const catId = catBtn.getAttribute("data-toggle-cat");
+          if (state.collapsedCategories.has(catId)) {
+            state.collapsedCategories.delete(catId);
+          } else {
+            state.collapsedCategories.add(catId);
+          }
+          renderPrepareTab();
+          return;
+        }
+
+        const itemBtn = e.target.closest("[data-toggle-item]");
+        if (itemBtn) {
+          toggleItemSelected(itemBtn.getAttribute("data-toggle-item"));
+          return;
+        }
+
+        const decBtn = e.target.closest("[data-qty-dec]");
+        if (decBtn) {
+          updateItemQty(decBtn.getAttribute("data-qty-dec"), -1);
+          return;
+        }
+
+        const incBtn = e.target.closest("[data-qty-inc]");
+        if (incBtn) {
+          updateItemQty(incBtn.getAttribute("data-qty-inc"), 1);
+          return;
+        }
+
+        const noteBtn = e.target.closest("[data-edit-note]");
+        if (noteBtn) {
+          openNoteModal(noteBtn.getAttribute("data-edit-note"));
+          return;
+        }
+
+        const delBtn = e.target.closest("[data-delete-custom]");
+        if (delBtn) {
+          deleteCustomItem(delBtn.getAttribute("data-delete-custom"));
+        }
+      });
+
+      // Delegated events inside Shop tab
+      document.getElementById("tab-shop").addEventListener("click", (e) => {
+        const cartBtn = e.target.closest("[data-toggle-cart]");
+        if (cartBtn) {
+          toggleItemInCart(cartBtn.getAttribute("data-toggle-cart"));
+        }
+      });
+
+      document.getElementById("toggle-cart-section-btn").addEventListener("click", () => {
+        state.cartSectionExpanded = !state.cartSectionExpanded;
+        renderShopTab();
+      });
+
+      document.getElementById("clear-bought-btn").addEventListener("click", clearBoughtItems);
+      document.getElementById("uncheck-all-btn").addEventListener("click", uncheckAllCartItems);
+
+      // Add Item Modal
+      const addModal = document.getElementById("add-item-modal");
+      const categoryOptionsHtml = BASE_CATALOG.map(
+        (c) => `<option value="${c.id}">${c.emoji} ${c.name}</option>`
+      ).join("");
+      const categorySelect = document.getElementById("new-item-category");
+      categorySelect.innerHTML = categoryOptionsHtml;
+
+      // Prominent Manual Entry (Tab Préparer)
+      const prepareQuickCat = document.getElementById("prepare-quick-add-category");
+      prepareQuickCat.innerHTML = categoryOptionsHtml;
+      prepareQuickCat.value = "other";
+
+      document.getElementById("prepare-quick-add-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const input = document.getElementById("prepare-quick-add-input");
+        const name = input.value.trim();
+        if (!name) return;
+        addCustomItem(name, prepareQuickCat.value, "");
+        input.value = "";
+      });
+
+      // Quick-Add Missing Item (Tab Courses)
+      document.getElementById("shop-quick-add-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const input = document.getElementById("shop-quick-add-input");
+        const name = input.value.trim();
+        if (!name) return;
+        addCustomItem(name, "other", "");
+        input.value = "";
+      });
+
+      const closeAddModal = () => {
+        addModal.classList.add("hidden");
+        document.getElementById("add-item-form").reset();
+      };
+
+      document.getElementById("open-add-modal-btn").addEventListener("click", () => {
+        addModal.classList.remove("hidden");
+        document.getElementById("new-item-name").focus();
+      });
+      document.getElementById("close-add-modal-btn").addEventListener("click", closeAddModal);
+      document.getElementById("cancel-add-modal-btn").addEventListener("click", closeAddModal);
+      addModal.addEventListener("click", (e) => {
+        if (e.target === addModal) closeAddModal();
+      });
+
+      document.getElementById("add-item-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const name = document.getElementById("new-item-name").value;
+        const catId = document.getElementById("new-item-category").value;
+        const note = document.getElementById("new-item-note").value;
+        if (!name.trim()) return;
+        addCustomItem(name, catId, note);
+        closeAddModal();
+      });
+
+      // Note Modal
+      const noteModal = document.getElementById("note-modal");
+      const closeNoteModal = () => {
+        noteModal.classList.add("hidden");
+        state.editingNoteItemId = null;
+      };
+      document.getElementById("close-note-modal-btn").addEventListener("click", closeNoteModal);
+      noteModal.addEventListener("click", (e) => {
+        if (e.target === noteModal) closeNoteModal();
+      });
+      document.getElementById("clear-note-btn").addEventListener("click", () => {
+        if (state.editingNoteItemId) {
+          updateItemNote(state.editingNoteItemId, "");
+        }
+        closeNoteModal();
+      });
+      document.getElementById("note-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        if (state.editingNoteItemId) {
+          updateItemNote(state.editingNoteItemId, document.getElementById("note-input").value);
+        }
+        closeNoteModal();
+      });
+
+      // Share Tab Actions
+      const getShareUrl = () => {
+        const url = new URL(window.location.href);
+        url.searchParams.set("list", state.listCode);
+        return url.toString();
+      };
+
+      document.getElementById("copy-link-btn").addEventListener("click", () => {
+        const ok = copyTextToClipboard(getShareUrl());
+        showToast(ok ? "Lien de partage copié !" : `Code : ${state.listCode}`);
+      });
+
+      document.getElementById("share-native-btn").addEventListener("click", async () => {
+        const shareUrl = getShareUrl();
+        if (navigator.share) {
+          try {
+            await navigator.share({
+              title: "Ma liste de courses partagée",
+              text: `Rejoins ma liste de courses avec le code ${state.listCode}`,
+              url: shareUrl
+            });
+            return;
+          } catch (err) {
+            // User cancelled or share failed; fallback to copy
+          }
+        }
+        copyTextToClipboard(shareUrl);
+        showToast("Lien copié dans le presse-papiers !");
+      });
+
+      document.getElementById("join-code-btn").addEventListener("click", () => {
+        const input = document.getElementById("join-code-input");
+        if (!input.value.trim()) return;
+        switchListCode(input.value);
+        input.value = "";
+      });
+
+      document.getElementById("new-code-btn").addEventListener("click", () => {
+        switchListCode(generateListCode());
+      });
+    }
+
+    function openNoteModal(itemId) {
+      const item = getAllItems().find((i) => i.id === itemId);
+      if (!item) return;
+      state.editingNoteItemId = itemId;
+      const st = getItemState(itemId);
+      document.getElementById("note-modal-title").textContent = `Note pour "${item.name}"`;
+      const input = document.getElementById("note-input");
+      input.value = st.note || "";
+      document.getElementById("note-modal").classList.remove("hidden");
+      input.focus();
+    }
+
+    // =========================================================================
+    // 9. BOOTSTRAP
+    // =========================================================================
+    state.listCode = getInitialListCode();
+    updateUrlWithCode(state.listCode);
+    bindEvents();
+    renderAll();
+    initFirebase();
+  </script>
+</body>
+</html>
