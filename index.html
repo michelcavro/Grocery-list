@@ -779,13 +779,20 @@
     // =========================================================================
     // 4. FIREBASE INITIALIZATION & REAL-TIME SYNC
     // =========================================================================
+    const USER_FIREBASE_CONFIG = {
+      apiKey: "AIzaSyAvYpnrBv3QojRcmIKUj4lJULK9Cx4wRjA",
+      authDomain: "grocery-list-9da92.firebaseapp.com",
+      projectId: "grocery-list-9da92",
+      storageBucket: "grocery-list-9da92.firebasestorage.app",
+      messagingSenderId: "712343411307",
+      appId: "1:712343411307:web:206dde604340fe4f6d2f2e"
+    };
+
     async function initFirebase() {
       try {
-        if (typeof __firebase_config === "undefined") {
-          setSyncStatus("offline");
-          return;
-        }
-        const firebaseConfig = JSON.parse(__firebase_config);
+        const firebaseConfig = typeof __firebase_config !== "undefined"
+          ? JSON.parse(__firebase_config)
+          : USER_FIREBASE_CONFIG;
         const app = initializeApp(firebaseConfig);
         auth = getAuth(app);
         db = getFirestore(app);
